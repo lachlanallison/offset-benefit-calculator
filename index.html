@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Compare Australian mortgage offset accounts vs saving or investing — including debt recycling tax effects. Lump sum and monthly contribution scenarios."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0d0d0d" />
+    <meta name="color-scheme" content="light" />
+    <title>Offset Benefit Calculator — offset vs invest vs debt recycling</title>
+    <link rel="canonical" href="https://lachlanallison.github.io/offset-benefit-calculator/" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Offset Benefit Calculator — compare offset, invest &amp; debt recycling" />
+    <meta
+      property="og:description"
+      content="See how extra offset balance or investing the same cash compares over your loan life — with tax impacts for Australia."
+    />
+    <meta property="og:url" content="https://lachlanallison.github.io/offset-benefit-calculator/" />
+    <meta property="og:locale" content="en_AU" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <p class="eyebrow">Australian mortgage &amp; investing</p>
+        <h1>Offset, save, or recycle debt?</h1>
+        <p class="lede">
+          Compare what happens if you put extra cash in your offset (with repayments unchanged), invest it
+          after tax, or invest via simplified debt recycling — as a one-off lump sum or monthly contributions.
+        </p>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="summary-panel" aria-live="polite">
+        <div class="summary-inner">
+          <div class="winner-card">
+            <p class="summary-label">Best net position at horizon</p>
+            <p class="winner-amount" id="winner-amount">—</p>
+            <p class="summary-meta" id="winner-label">Adjust inputs to compare scenarios</p>
+          </div>
+
+          <p class="summary-lead" id="summary-loan-meta">—</p>
+
+          <div class="scenario-cards" id="scenario-cards"></div>
+        </div>
+      </aside>
+
+      <div class="calculator-form" id="calculator-root">
+        <div class="form-section">
+          <div class="tab-bar" role="tablist" aria-label="Calculator mode">
+            <button type="button" class="tab-btn is-active" data-mode="lump" role="tab" aria-selected="true">
+              One-off lump sum
+            </button>
+            <button type="button" class="tab-btn" data-mode="monthly" role="tab" aria-selected="false">
+              Monthly contributions
+            </button>
+          </div>
+          <p class="section-note" id="mode-description">
+            One-off extra amount added today — compare $1, $100, $1,000, $10,000 or any amount.
+          </p>
+
+          <div class="field-grid two">
+            <label class="field span-2">
+              <span id="amount-label">One-off lump sum</span>
+              <input type="text" data-money="true" id="extra-amount" inputmode="numeric" placeholder="100" />
+              <div class="preset-row" id="amount-presets"></div>
+            </label>
+          </div>
+        </div>
+
+        <section class="form-section">
+          <h2>Loan details</h2>
+          <p class="section-note">Repayments stay fixed in all scenarios. Defaults are illustrative — adjust to your loan.</p>
+          <div class="field-grid two">
+            <label class="field">
+              <span>Loan balance</span>
+              <input type="text" data-money="true" name="loanBalance" inputmode="numeric" />
+            </label>
+            <label class="field">
+              <span>Interest rate (% p.a.)</span>
+              <input type="number" name="interestRate" min="0" max="20" step="0.01" />
+            </label>
+            <label class="field">
+              <span>Remaining term (years)</span>
+              <input type="number" name="termYears" min="1" max="40" step="1" />
+            </label>
+            <label class="field">
+              <span>Existing offset balance</span>
+              <input type="text" data-money="true" name="existingOffset" inputmode="numeric" />
+            </label>
+          </div>
+          <div class="field computed-row">
+            <div class="field">
+              <span>Calculated monthly repayment</span>
+              <output id="repayment-display">—</output>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h2>Investment &amp; tax</h2>
+          <div class="field-grid two">
+            <label class="field">
+              <span>Investment return (% p.a. gross)</span>
+              <input type="number" name="investmentReturn" min="0" max="20" step="0.1" />
+            </label>
+            <label class="field">
+              <span>Tax preset</span>
+              <select name="taxPreset" id="tax-preset"></select>
+            </label>
+            <label class="field">
+              <span>Marginal income tax rate (%)</span>
+              <input type="number" name="marginalTaxRate" min="0" max="60" step="0.5" />
+            </label>
+            <label class="field">
+              <span>Medicare levy</span>
+              <output id="medicare-display">2% (included automatically)</output>
+            </label>
+            <p class="section-note span-2">
+              Effective rate on investment income and deductions = marginal rate + 2% Medicare levy.
+              Low-income levy reductions are not modelled.
+            </p>
+          </div>
+        </section>
+
+        <section class="form-section" id="horizon-section">
+          <h2>Time horizon</h2>
+          <div class="field-grid two">
+            <label class="field span-2">
+              <span>Compare over</span>
+              <select name="horizonMode" id="horizon-mode">
+                <option value="payoff">Until baseline loan is paid off</option>
+                <option value="months">Fixed number of months</option>
+              </select>
+            </label>
+            <label class="field horizon-fields" id="horizon-months-field" hidden>
+              <span>Months</span>
+              <input type="number" name="horizonMonths" min="1" max="600" step="1" />
+            </label>
+            <label class="field">
+              <span>After loan paid off (monthly mode)</span>
+              <select name="postPayoffMode" id="post-payoff-mode">
+                <option value="cash">Hold as cash (no return)</option>
+                <option value="invest">Continue investing</option>
+                <option value="offset">Keep accumulating (same as cash here)</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <h2>Comparison</h2>
+          <p class="section-note" id="comparison-note">
+            All figures vs doing nothing extra. Liquid = offset + investments + cash − loan. Total benefit adds
+            interest saved (extra home equity with fixed repayments) and mortgage payments freed after early payoff.
+          </p>
+          <div class="comparison-table-wrap">
+            <table class="comparison-table" id="comparison-table">
+              <thead>
+                <tr>
+                  <th>Scenario</th>
+                  <th>Interest saved</th>
+                  <th>Loan paid off</th>
+                  <th>Time saved</th>
+                  <th>Liquid position</th>
+                  <th>Total benefit</th>
+                  <th>vs baseline</th>
+                </tr>
+              </thead>
+              <tbody id="comparison-body"></tbody>
+            </table>
+          </div>
+
+          <div class="chart-section" id="lump-chart-section">
+            <h3 class="chart-title">Total benefit at horizon</h3>
+            <p class="section-note chart-note">
+              Compared with doing nothing extra. Includes your contribution plus interest saved, returns, or tax
+              effects.
+            </p>
+            <div class="chart-wrap">
+              <svg id="lump-chart" viewBox="0 0 800 280" role="img" aria-label="Total benefit bar chart"></svg>
+            </div>
+            <div class="chart-legend" id="lump-chart-legend"></div>
+          </div>
+
+          <div class="chart-section" id="monthly-chart-section" hidden>
+            <h3 class="chart-title">Cumulative benefit over time</h3>
+            <p class="section-note chart-note">
+              How far ahead each strategy moves vs baseline each month — includes contributions and growth.
+            </p>
+            <div class="chart-wrap">
+              <svg id="monthly-chart" viewBox="0 0 800 260" role="img" aria-label="Benefit over time chart"></svg>
+            </div>
+            <div class="chart-legend" id="monthly-chart-legend"></div>
+          </div>
+        </section>
+
+        <details class="form-section collapsible-section" open>
+          <summary>
+            <span class="section-summary-title">How each scenario works</span>
+            <span class="section-summary-meta">Simplified models — not personal advice</span>
+          </summary>
+          <div class="explain-block">
+            <h3>Extra in offset</h3>
+            <p>
+              Your extra cash sits in the offset account. Repayments stay the same, so more goes to principal each
+              month. You save interest on the home loan (modelled as owner-occupier, non-deductible). Your money
+              remains accessible.
+            </p>
+          </div>
+          <div class="explain-block">
+            <h3>Save / invest (taxed)</h3>
+            <p>
+              The same cash is invested outside the loan. The loan follows the baseline path (no extra offset). Returns
+              are taxed each month at your effective marginal rate (income tax + 2% Medicare levy). Assumes returns
+              are fully taxable income (e.g. interest or distributions) — not capital gains with discount.
+            </p>
+          </div>
+          <div class="explain-block">
+            <h3>Invest via debt recycling</h3>
+            <p>
+              Same cash invested, but modelled as borrowed funds: the portfolio earns the <strong>gross</strong> return
+              (no tax on investment income in this scenario), while you pay loan interest on that balance with a tax
+              deduction. Net return ≈ investment return − loan rate × (1 − tax rate). When your loan rate is close to
+              your investment return, recycling can show <em>less</em> than taxed investing — you are still paying net
+              interest on every dollar invested. It tends to look better when returns clearly exceed the loan rate.
+              Real debt recycling involves pay-down/redraw over time, risk, and ATO purpose tests.
+            </p>
+          </div>
+          <div class="explain-block">
+            <h3>Assumptions</h3>
+            <p>
+              Calculations assume an owner-occupier home loan (non-deductible interest). Investment-property loans
+              have different tax treatment — offset and recycling benefits would differ in after-tax terms — but are
+              not modelled separately here.
+            </p>
+          </div>
+        </details>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        <strong>Disclaimer:</strong> This tool produces estimates only. It is not financial, tax, or credit advice.
+        Calculations use simplified assumptions (fixed repayments, monthly steps, owner-occupier home loan,
+        fully taxable investment returns in the “taxed invest” scenario, simplified debt recycling). Confirm structure
+        with your lender and a registered tax agent before acting.
+      </p>
+      <p class="footer-meta">
+        <a
+          class="footer-link footer-link-github"
+          href="https://github.com/lachlanallison/offset-benefit-calculator"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg class="footer-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.27-.87.49-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.13 0 0 .67-.21 2.2.82a7.67 7.67 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.13.51.56.82 1.27.82 2.15 0 3.06-1.87 3.75-3.65 3.95.23.2.44.55.51 1.07.36.31.66.91.66 1.84 0 1.33-.01 2.4-.01 2.73 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+            />
+          </svg>
+          Source on GitHub
+        </a>
+        <span aria-hidden="true">·</span>
+        <span>
+          Built by
+          <a href="https://lachlanallison.com/" target="_blank" rel="noopener noreferrer">Lachlan</a>
+        </span>
+        <span aria-hidden="true">·</span>
+        <a href="https://lachlanallison.github.io/tax-estimate-calculator/" target="_blank" rel="noopener noreferrer"
+          >Tax estimate calculator</a
+        >
+      </p>
+    </footer>
+
+    <script src="js/defaults.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
