@@ -1,6 +1,6 @@
 # Offset Benefit Calculator
 
-Static site (no build step) comparing Australian mortgage offset accounts vs saving/investing vs simplified debt recycling.
+Static site (no build step) comparing Australian mortgage offset accounts vs saving/investing after tax.
 
 ## Run locally
 
@@ -28,7 +28,7 @@ https://lachlanallison.github.io/offset-benefit-calculator/
 |----------|-----------------|
 | **Offset** | Extra cash in offset; repayments unchanged → less interest, faster payoff |
 | **Save / invest (taxed)** | Same cash invested; loan unchanged; gross return taxed at effective marginal rate |
-| **Debt recycling** | Same investment balance; gross returns; interest on borrowed portion deductible at effective rate |
+| **Recurring** | Weekly, monthly, quarterly, or yearly. The loan is still stepped monthly; weekly payments are grouped as 4 or 5 per month (52 a year). |
 
 ## Defaults (adjust in UI)
 
@@ -36,7 +36,7 @@ https://lachlanallison.github.io/offset-benefit-calculator/
 - $0 existing offset
 - 7% gross investment return
 - 30% + 2% Medicare effective rate
-- Lump sum presets: $1, $100, $1,000
+- Lump sum presets: $1, $100, $1,000, $10,000
 
 ## Disclaimer
 

@@ -1,2 +1,8 @@
 .DS_Store
 Thumbs.db
+
+AI-AUDIT.md
+AI-TEST-COVERAGE.md
+fuzzai.yaml
+package.json
+tests/

@@ -24,6 +24,7 @@
     horizonMonths: root.querySelector('[name="horizonMonths"]'),
     postPayoffMode: root.querySelector('#post-payoff-mode'),
     extraAmount: root.querySelector('#extra-amount'),
+    contributionFrequency: root.querySelector('#contribution-frequency'),
   };
 
   var taxPresetSelect = fields.taxPreset;
@@ -38,7 +39,7 @@
   var presetContainer = document.getElementById('amount-presets');
 
   function renderAmountPresets() {
-    var presets = state.calculatorMode === 'lump' ? LUMP_AMOUNT_PRESETS : MONTHLY_AMOUNT_PRESETS;
+    var presets = state.calculatorMode === 'lump' ? LUMP_AMOUNT_PRESETS : RECURRING_AMOUNT_PRESETS;
     presetContainer.innerHTML = '';
     presets.forEach(function (amount) {
       var btn = document.createElement('button');
@@ -83,16 +84,32 @@
     fields.horizonMode.value = state.horizonMode;
     fields.horizonMonths.value = String(state.horizonMonths);
     fields.postPayoffMode.value = state.postPayoffMode;
-    fields.extraAmount.value = String(state.calculatorMode === 'lump' ? state.lumpSumAmount : state.monthlyAmount);
+    fields.contributionFrequency.value = state.contributionFrequency;
+    fields.extraAmount.value = String(
+      state.calculatorMode === 'lump' ? state.lumpSumAmount : state.recurringAmount,
+    );
     syncPresetButtons(parseMoney(fields.extraAmount.value));
     document.getElementById('horizon-months-field').hidden = state.horizonMode !== 'months';
     updateModeVisibility();
+  }
+
+  function frequencyEach() {
+    var freq = CONTRIBUTION_FREQUENCIES[fields.contributionFrequency.value] || CONTRIBUTION_FREQUENCIES.monthly;
+    return freq.each;
   }
 
   function updateModeVisibility() {
     var isLump = state.calculatorMode === 'lump';
     document.getElementById('horizon-section').hidden = isLump;
     document.getElementById('post-payoff-mode').closest('.field').hidden = isLump;
+    document.getElementById('frequency-field').hidden = isLump;
+    document.getElementById('amount-field').classList.toggle('span-2', isLump);
+    document.getElementById('amount-label').textContent = isLump
+      ? 'One-off lump sum'
+      : 'Amount ' + frequencyEach();
+    document.getElementById('mode-description').textContent = isLump
+      ? 'One-off extra amount added today — compare $1, $100, $1,000, $10,000 or any amount.'
+      : 'Same amount added on a schedule — weekly, monthly, quarterly, or yearly.';
   }
 
   function readForm() {
@@ -100,7 +117,8 @@
     return {
       calculatorMode: state.calculatorMode,
       lumpSumAmount: state.calculatorMode === 'lump' ? amount : 0,
-      monthlyAmount: state.calculatorMode === 'monthly' ? amount : 0,
+      recurringAmount: state.calculatorMode === 'recurring' ? amount : 0,
+      contributionFrequency: fields.contributionFrequency.value,
       loanBalance: parseMoney(fields.loanBalance.value),
       interestRate: Number(fields.interestRate.value) || 0,
       termYears: Number(fields.termYears.value) || 0,
@@ -122,7 +140,6 @@
   function scenarioColor(id) {
     if (id === 'offset') return '#1d4ed8';
     if (id === 'invest') return '#047857';
-    if (id === 'recycle') return '#7c3aed';
     return '#9ca3af';
   }
 
@@ -140,7 +157,7 @@
     document.getElementById('repayment-display').textContent = formatAud(result.repayment) + ' / month';
 
     var horizonText =
-      fields.horizonMode.value === 'payoff'
+      state.calculatorMode === 'lump' || fields.horizonMode.value === 'payoff'
         ? 'Baseline payoff in ' + formatMonths(result.baselinePayoffMonth)
         : result.horizonMonths + ' months';
 
@@ -479,19 +496,13 @@
         b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
       });
       state.calculatorMode = btn.dataset.mode;
-      document.getElementById('amount-label').textContent =
-        state.calculatorMode === 'lump' ? 'One-off lump sum' : 'Extra monthly contribution';
-      document.getElementById('mode-description').textContent =
-        state.calculatorMode === 'lump'
-          ? 'One-off extra amount added today — compare $1, $100, $1,000, $10,000 or any amount.'
-          : 'Same amount added every month — see compounding vs offset over time.';
       renderAmountPresets();
       updateModeVisibility();
       var savedAmount = parseMoney(fields.extraAmount.value);
       fields.extraAmount.value = String(
         state.calculatorMode === 'lump'
           ? savedAmount || state.lumpSumAmount
-          : savedAmount || state.monthlyAmount,
+          : savedAmount || state.recurringAmount,
       );
       syncPresetButtons(parseMoney(fields.extraAmount.value));
       recalculate();
@@ -500,6 +511,11 @@
 
   taxPresetSelect.addEventListener('change', function () {
     applyTaxPreset(Number(taxPresetSelect.value));
+    scheduleRecalculate();
+  });
+
+  fields.contributionFrequency.addEventListener('change', function () {
+    updateModeVisibility();
     scheduleRecalculate();
   });
 

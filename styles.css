@@ -14,7 +14,6 @@
   --max: 1180px;
   --offset-color: #1d4ed8;
   --invest-color: #047857;
-  --recycle-color: #7c3aed;
 }
 
 *,
@@ -173,10 +172,6 @@ body {
   background: var(--invest-color);
 }
 
-.scenario-dot--recycle {
-  background: var(--recycle-color);
-}
-
 .scenario-card-title {
   margin: 0;
   font-size: 0.9rem;
@@ -239,6 +234,10 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+}
+
+.field[hidden] {
+  display: none !important;
 }
 
 .field.span-2 {

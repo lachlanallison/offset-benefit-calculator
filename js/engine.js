@@ -1,6 +1,5 @@
 /**
- * Loan and scenario simulation for offset vs invest vs debt recycling.
- * Monthly steps, fixed repayments, Australian assumptions.
+ * Loan and scenario simulation: offset vs taxed invest.
  */
 
 function roundMoney(value) {
@@ -9,6 +8,15 @@ function roundMoney(value) {
 
 function monthlyRate(annualPercent) {
   return annualPercent / 100 / 12;
+}
+
+/** Amount added in a given simulation month. Weekly uses 4 or 5 payments so a year totals 52. */
+function contributionThisMonth(month, amount, frequency) {
+  if (!amount) return 0;
+  if (frequency === 'weekly') return amount * (month % 3 === 0 ? 5 : 4);
+  if (frequency === 'quarterly') return (month - 1) % 3 === 0 ? amount : 0;
+  if (frequency === 'yearly') return (month - 1) % 12 === 0 ? amount : 0;
+  return amount;
 }
 
 function calculateRepayment(principal, annualRatePercent, termMonths) {
@@ -32,7 +40,8 @@ function simulateLoan(params) {
   var offsetBalance = params.existingOffset + (params.initialOffset || 0);
   var investmentBalance = params.initialInvestment || 0;
   var cashBalance = params.initialCash || 0;
-  var monthlyContribution = params.monthlyContribution || 0;
+  var contributionAmount = params.contributionAmount || 0;
+  var contributionFrequency = params.contributionFrequency || 'monthly';
   var repayment = params.repayment;
   var rate = monthlyRate(params.interestRate);
   var grossInvestRate = monthlyRate(params.investmentReturn);
@@ -47,19 +56,20 @@ function simulateLoan(params) {
   var payoffMonth = loanPaidOff ? 0 : null;
 
   for (var month = 1; month <= maxMonths; month += 1) {
-    if (monthlyContribution > 0) {
+    var contribution = contributionThisMonth(month, contributionAmount, contributionFrequency);
+    if (contribution > 0) {
       if (mode === 'offset') {
         if (!loanPaidOff) {
-          offsetBalance += monthlyContribution;
+          offsetBalance += contribution;
         } else if (postPayoffMode === 'invest') {
-          investmentBalance += monthlyContribution;
+          investmentBalance += contribution;
         } else if (postPayoffMode === 'offset') {
-          offsetBalance += monthlyContribution;
+          offsetBalance += contribution;
         } else {
-          cashBalance += monthlyContribution;
+          cashBalance += contribution;
         }
-      } else if (mode === 'invest' || mode === 'recycle') {
-        investmentBalance += monthlyContribution;
+      } else if (mode === 'invest') {
+        investmentBalance += contribution;
       }
     }
 
@@ -82,14 +92,8 @@ function simulateLoan(params) {
       cashBalance += repayment;
     }
 
-    if (investmentBalance > 0 && (mode === 'invest' || mode === 'recycle')) {
-      if (mode === 'invest') {
-        investmentBalance *= 1 + grossInvestRate * (1 - taxRate);
-      } else {
-        investmentBalance *= 1 + grossInvestRate;
-        var deductibleInterest = investmentBalance * rate;
-        investmentBalance -= deductibleInterest * (1 - taxRate);
-      }
+    if (investmentBalance > 0 && mode === 'invest') {
+      investmentBalance *= 1 + grossInvestRate * (1 - taxRate);
     } else if (investmentBalance > 0 && mode === 'offset' && loanPaidOff && postPayoffMode === 'invest') {
       investmentBalance *= 1 + grossInvestRate * (1 - taxRate);
     }
@@ -129,8 +133,10 @@ function runComparison(input) {
   var repayment = calculateRepayment(input.loanBalance, input.interestRate, termMonths);
   var taxRate = effectiveTaxRate(input.marginalTaxRate);
   var lumpSum = input.lumpSumAmount || 0;
-  var monthlyExtra = input.monthlyAmount || 0;
-  var isLumpSum = input.calculatorMode === 'lump';
+  var recurringAmount =
+    input.recurringAmount != null ? input.recurringAmount : input.monthlyAmount || 0;
+  var contributionFrequency = input.contributionFrequency || 'monthly';
+  var isLumpSum = input.calculatorMode !== 'recurring';
 
   var baselineProbe = simulateLoan({
     loanBalance: input.loanBalance,
@@ -153,7 +159,8 @@ function runComparison(input) {
     taxRate: taxRate,
     maxMonths: maxMonths,
     postPayoffMode: input.postPayoffMode,
-    monthlyContribution: isLumpSum ? 0 : monthlyExtra,
+    contributionAmount: isLumpSum ? 0 : recurringAmount,
+    contributionFrequency: contributionFrequency,
   };
 
   var initialOffset = isLumpSum ? lumpSum : 0;
@@ -167,10 +174,6 @@ function runComparison(input) {
 
   var investRun = simulateLoan(
     Object.assign({}, common, { mode: 'invest', initialInvestment: initialInvestment }),
-  );
-
-  var recycleRun = simulateLoan(
-    Object.assign({}, common, { mode: 'recycle', initialInvestment: initialInvestment }),
   );
 
   function enrichMonths(scenarioMonths, scenarioId) {
@@ -231,13 +234,10 @@ function runComparison(input) {
         });
       }),
     },
-    scenarios: [
-      buildMetrics(offsetRun, 'offset'),
-      buildMetrics(investRun, 'invest'),
-      buildMetrics(recycleRun, 'recycle'),
-    ],
+    scenarios: [buildMetrics(offsetRun, 'offset'), buildMetrics(investRun, 'invest')],
     calculatorMode: input.calculatorMode,
-    extraAmount: isLumpSum ? lumpSum : monthlyExtra,
+    extraAmount: isLumpSum ? lumpSum : recurringAmount,
+    contributionFrequency: isLumpSum ? null : contributionFrequency,
   };
 }
 

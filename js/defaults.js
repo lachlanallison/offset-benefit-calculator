@@ -13,7 +13,8 @@ var OFFSET_DEFAULTS = {
   horizonMonths: 360,
   postPayoffMode: 'cash',
   lumpSumAmount: 100,
-  monthlyAmount: 100,
+  recurringAmount: 100,
+  contributionFrequency: 'monthly',
 };
 
 /** Standard Medicare levy rate for Australian residents (2024–25). */
@@ -28,12 +29,18 @@ var TAX_PRESETS = [
 ];
 
 var LUMP_AMOUNT_PRESETS = [1, 100, 1000, 10000];
-var MONTHLY_AMOUNT_PRESETS = [1, 100, 1000];
+var RECURRING_AMOUNT_PRESETS = [1, 100, 1000];
+
+var CONTRIBUTION_FREQUENCIES = {
+  weekly: { label: 'Weekly', each: 'each week' },
+  monthly: { label: 'Monthly', each: 'each month' },
+  quarterly: { label: 'Quarterly', each: 'each quarter' },
+  yearly: { label: 'Yearly', each: 'each year' },
+};
 
 var SCENARIO_LABELS = {
   offset: 'Extra in offset',
   invest: 'Save / invest (taxed)',
-  recycle: 'Invest via debt recycling',
 };
 
 var POST_PAYOFF_OPTIONS = {

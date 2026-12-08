@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Compare Australian mortgage offset accounts vs saving or investing — including debt recycling tax effects. Lump sum and monthly contribution scenarios."
+      content="Compare Australian mortgage offset accounts vs saving or investing after tax. One-off lump sum or recurring contributions."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#0d0d0d" />
     <meta name="color-scheme" content="light" />
-    <title>Offset Benefit Calculator — offset vs invest vs debt recycling</title>
+    <title>Offset Benefit Calculator — offset vs invest</title>
     <link rel="canonical" href="https://lachlanallison.github.io/offset-benefit-calculator/" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Offset Benefit Calculator — compare offset, invest &amp; debt recycling" />
+    <meta property="og:title" content="Offset Benefit Calculator — compare offset vs invest" />
     <meta
       property="og:description"
       content="See how extra offset balance or investing the same cash compares over your loan life — with tax impacts for Australia."
@@ -33,10 +33,10 @@
     <header class="site-header">
       <div class="header-inner">
         <p class="eyebrow">Australian mortgage &amp; investing</p>
-        <h1>Offset, save, or recycle debt?</h1>
+        <h1>Offset or invest?</h1>
         <p class="lede">
-          Compare what happens if you put extra cash in your offset (with repayments unchanged), invest it
-          after tax, or invest via simplified debt recycling — as a one-off lump sum or monthly contributions.
+          Compare what happens if you put extra cash in your offset (with repayments unchanged) or invest it after
+          tax — as a one-off lump sum or recurring contributions.
         </p>
       </div>
     </header>
@@ -62,8 +62,8 @@
             <button type="button" class="tab-btn is-active" data-mode="lump" role="tab" aria-selected="true">
               One-off lump sum
             </button>
-            <button type="button" class="tab-btn" data-mode="monthly" role="tab" aria-selected="false">
-              Monthly contributions
+            <button type="button" class="tab-btn" data-mode="recurring" role="tab" aria-selected="false">
+              Recurring contributions
             </button>
           </div>
           <p class="section-note" id="mode-description">
@@ -71,7 +71,16 @@
           </p>
 
           <div class="field-grid two">
-            <label class="field span-2">
+            <label class="field" id="frequency-field" hidden>
+              <span>How often</span>
+              <select id="contribution-frequency">
+                <option value="weekly">Weekly</option>
+                <option value="monthly" selected>Monthly</option>
+                <option value="quarterly">Quarterly</option>
+                <option value="yearly">Yearly</option>
+              </select>
+            </label>
+            <label class="field span-2" id="amount-field">
               <span id="amount-label">One-off lump sum</span>
               <input type="text" data-money="true" id="extra-amount" inputmode="numeric" placeholder="100" />
               <div class="preset-row" id="amount-presets"></div>
@@ -128,8 +137,8 @@
               <output id="medicare-display">2% (included automatically)</output>
             </label>
             <p class="section-note span-2">
-              Effective rate on investment income and deductions = marginal rate + 2% Medicare levy.
-              Low-income levy reductions are not modelled.
+              Effective rate on investment income = marginal rate + 2% Medicare levy. Low-income levy reductions are
+              not modelled.
             </p>
           </div>
         </section>
@@ -149,7 +158,7 @@
               <input type="number" name="horizonMonths" min="1" max="600" step="1" />
             </label>
             <label class="field">
-              <span>After loan paid off (monthly mode)</span>
+              <span>After loan paid off</span>
               <select name="postPayoffMode" id="post-payoff-mode">
                 <option value="cash">Hold as cash (no return)</option>
                 <option value="invest">Continue investing</option>
@@ -197,7 +206,7 @@
           <div class="chart-section" id="monthly-chart-section" hidden>
             <h3 class="chart-title">Cumulative benefit over time</h3>
             <p class="section-note chart-note">
-              How far ahead each strategy moves vs baseline each month — includes contributions and growth.
+              How far ahead each strategy moves vs baseline — includes each contribution and growth.
             </p>
             <div class="chart-wrap">
               <svg id="monthly-chart" viewBox="0 0 800 260" role="img" aria-label="Benefit over time chart"></svg>
@@ -228,22 +237,10 @@
             </p>
           </div>
           <div class="explain-block">
-            <h3>Invest via debt recycling</h3>
-            <p>
-              Same cash invested, but modelled as borrowed funds: the portfolio earns the <strong>gross</strong> return
-              (no tax on investment income in this scenario), while you pay loan interest on that balance with a tax
-              deduction. Net return ≈ investment return − loan rate × (1 − tax rate). When your loan rate is close to
-              your investment return, recycling can show <em>less</em> than taxed investing — you are still paying net
-              interest on every dollar invested. It tends to look better when returns clearly exceed the loan rate.
-              Real debt recycling involves pay-down/redraw over time, risk, and ATO purpose tests.
-            </p>
-          </div>
-          <div class="explain-block">
             <h3>Assumptions</h3>
             <p>
-              Calculations assume an owner-occupier home loan (non-deductible interest). Investment-property loans
-              have different tax treatment — offset and recycling benefits would differ in after-tax terms — but are
-              not modelled separately here.
+              Owner-occupier home loan (non-deductible interest). Invest keeps the loan on the same path as doing
+              nothing extra with that cash — compare total benefit to see offset interest saving vs portfolio growth.
             </p>
           </div>
         </details>
@@ -254,8 +251,8 @@
       <p>
         <strong>Disclaimer:</strong> This tool produces estimates only. It is not financial, tax, or credit advice.
         Calculations use simplified assumptions (fixed repayments, monthly steps, owner-occupier home loan,
-        fully taxable investment returns in the “taxed invest” scenario, simplified debt recycling). Confirm structure
-        with your lender and a registered tax agent before acting.
+        fully taxable investment returns in the invest scenario). Confirm figures with your lender and a registered
+        tax agent before acting.
       </p>
       <p class="footer-meta">
         <a
